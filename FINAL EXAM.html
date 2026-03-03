@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Technology 7 - CBA</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        .header { text-align: center; border-bottom: 3px double #333; padding-bottom: 10px; margin-bottom: 20px; }
+        .info-section { background: #fff; padding: 25px; border: 2px solid #007bff; border-radius: 8px; margin-bottom: 20px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .info-group { display: flex; flex-direction: column; }
+        .info-group label { font-weight: bold; margin-bottom: 5px; }
+        .info-group input { padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        #timer-sticky { position: fixed; top: 20px; right: 20px; background: #dc3545; color: white; padding: 15px 25px; border-radius: 50px; font-weight: bold; font-size: 20px; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); display: none; }
+        .scenario { background: #f8f9fa; padding: 20px; border-left: 6px solid #007bff; margin: 30px 0; font-style: italic; color: #444; }
+        .question { margin-bottom: 30px; padding: 20px; border-radius: 8px; background: #fff; border: 1px solid #eee; }
+        .question p { font-weight: bold; font-size: 17px; margin-bottom: 15px; }
+        .options label { display: block; margin-bottom: 12px; cursor: pointer; padding: 10px; border-radius: 5px; transition: background 0.2s; }
+        .options label:hover { background: #f1f1f1; }
+        .btn { display: block; width: 100%; padding: 18px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 20px; cursor: pointer; font-weight: bold; }
+        .btn-submit { background: #28a745; margin-top: 40px; }
+        #exam-area { display: none; }
+        #results { display: none; }
+        .status-pass { color: #28a745; font-size: 32px; font-weight: bold; }
+        .status-fail { color: #dc3545; font-size: 32px; font-weight: bold; }
+        .review-item { padding: 15px; margin-bottom: 10px; border-radius: 5px; text-align: left; border-left: 5px solid #ccc; }
+        .correct-row { background: #d4edda; border-left-color: #28a745; }
+        .wrong-row { background: #f8d7da; border-left-color: #dc3545; }
+        .unit-title { color: #0056b3; border-bottom: 2px solid #0056b3; padding-bottom: 5px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<div id="timer-sticky">Time Remaining: <span id="time-display">60:00</span></div>
+
+<div class="container">
+    <div class="header">
+        <h3>Republic of the Philippines</h3>
+        <h4>Department of Education</h4>
+        <p>Region VII – CENTRAL VISAYAS | DIVISION of CEBU PROVINCE | DISTRICT OF PORO</p>
+        <h2>LUCIANO B. RAMA SR. MEMORIAL NATIONAL HIGH SCHOOL</h2>
+        <p>Esperanza, Poro, Cebu</p>
+        <hr>
+        <h3>FOURTH QUARTER EXAM IN CREATIVE TECHNOLOGY</h3>
+        <h4>SPECIAL SCIENCE CLASS 7</h4>
+    </div>
+
+    <div id="registration">
+        <div class="info-section">
+            <h3 style="text-align:center;">Student Information</h3>
+            <div class="info-grid">
+                <div class="info-group"><label>Full Name:</label><input type="text" id="studentName"></div>
+                <div class="info-group"><label>Grade & Section:</label><input type="text" id="gradeSection"></div>
+                <div class="info-group"><label>Date:</label><input type="date" id="examDate"></div>
+            </div>
+            <p style="color: #666; font-size: 14px; margin-top: 15px;">*You have 60 minutes to complete 50 items. The test will auto-submit when time expires.</p>
+            <button type="button" class="btn" onclick="startExam()">Begin Examination</button>
+        </div>
+    </div>
+
+    <div id="exam-area">
+        <form id="quizForm">
+            <div id="quiz-content"></div>
+            <button type="button" class="btn btn-submit" onclick="confirmSubmit()">Final Submit</button>
+        </form>
+    </div>
+
+    <div id="results">
+        <div class="header"><h2>Examination Results</h2></div>
+        <div id="res-header-info"></div>
+        <div id="pass-fail-msg"></div>
+        <h1 id="score-val" style="font-size: 60px;"></h1>
+        <hr>
+        <h3>Item Review</h3>
+        <div id="review-content"></div>
+        <button class="btn" onclick="location.reload()" style="background:#6c757d; margin-top:20px;">Exit System</button>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 3600; // 60 minutes
+    let timerInterval;
+
+    const quizData = [
+        { unit: "Unit 1: The Innovation Lab", scenario: "Marco has just joined the school’s Creative Technology club. He is standing in front of the lab's new fabrication machine, trying to understand how it operates.", 
+          questions: [
+            { id: 1, q: "1. What is the primary function of a 3D printer?", a: "To project high-definition digital images onto a vertical glass screen.", b: "To create three-dimensional objects by depositing material layer by layer.", c: "To edit and manipulate complex two-dimensional photographs and images.", d: "To print high-quality text documents on standard office-grade paper.", correct: "b" },
+            { id: 2, q: "2. Which software is used to slice a 3D model into layers for printing?", a: "Modeling software used for the initial creation of the design's geometry.", b: "Slicing software used for generating the horizontal paths for the nozzle.", c: "Rendering software used for creating realistic lighting and digital textures.", d: "Word processing software used for writing the project’s documentation.", correct: "b" },
+            { id: 3, q: "3. What is the main purpose of the Spool Holder Assembly on a 3D printer?", a: "To hold the filament spool in place and allow it to rotate smoothly.", b: "To melt the plastic material before it reaches the heated nozzle unit.", c: "To control the mechanical movement of the printer's three main axes.", d: "To heat the printing platform to ensure the object stays in place.", correct: "a" }
+          ]
+        },
+        { unit: "Unit 2: Material Flow and Construction", scenario: "Marco is ready to start his first print. He needs to identify the components responsible for the physical build process.", 
+          questions: [
+            { id: 4, q: "4. Which part is responsible for feeding, melting, and pushing filament?", a: "Printing Platform which supports the model during the construction.", b: "Extruder Assembly which manages the material flow and heat output.", c: "Spool Holder Assembly which secures the raw material in a fixed spot.", d: "Touchscreen Panel which allows the user to input specific commands.", correct: "b" },
+            { id: 5, q: "5. The Printing Platform (Print Bed) is where:", a: "The filament spool is mounted and secured for the duration of the print.", b: "The 3D model is sliced into many thin and horizontal cross-sections.", c: "The physical object is built layer by layer until the design is finished.", d: "The printer's settings are adjusted by the operator using the controls.", correct: "c" }
+          ]
+        },
+        { unit: "Unit 3: Monitoring and External Connections", scenario: "The lab allows students to monitor their work remotely and use external drives to upload their designs.", 
+          questions: [
+            { id: 6, q: "6. What is the function of the Camera on a 3D printer?", a: "To provide the high heat necessary to melt the plastic filament material.", b: "To control the mechanical movement of the internal motors and belts.", c: "To monitor the printing process remotely from a computer or phone.", d: "To store 3D model files into the machine's internal hard drive storage.", correct: "c" },
+            { id: 7, q: "7. Which interface is used to connect a USB flash drive for uploading 3D model files?", a: "485 Degree Interface designed for high-voltage industrial connections.", b: "Touchscreen Panel designed for manual user navigation and input.", c: "USB Interface designed for transferring digital data from external drives.", d: "Power Outlet designed for providing the machine with constant electricity.", correct: "c" },
+            { id: 8, q: "8. The Touchscreen Panel on a 3D printer is primarily used for:", a: "Melting the filament before it enters the gears of the extruder unit.", b: "Controlling the printer's functions and internal mechanical settings.", c: "Cooling the printed object after the fabrication process is complete.", d: "Connecting to the local school Wi-Fi to browse online design galleries.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 4: Precision and Axis Movement", scenario: "Marco notices the print head moving rapidly. He realizes there are specific switches and components that prevent the machine from hitting its own frame.", 
+          questions: [
+            { id: 9, q: "9. What does the X-Axis Endstop Switch do?", a: "It tells the printer when the print head has reached the limit of the X-axis.", b: "It controls the up and down movement of the print head during the build.", c: "It feeds the raw plastic filament into the extruder for the melting process.", d: "It heats the printing platform to prevent the model from shifting around.", correct: "a" },
+            { id: 10, q: "10. The X-Axis Components are responsible for controlling:", a: "The forward and backward movement of the printer during a printing job.", b: "The up and down movement of the print bed during the vertical construction.", c: "The left and right movement of the print head as it draws each new layer.", d: "The material extrusion rate which determines how much plastic is deposited.", correct: "c" }
+          ]
+        },
+        { unit: "Unit 5: Smart Materials and Power", scenario: "To ensure high-quality results, modern printers use sensors to detect the type of material being used and require stable electrical power.", 
+          questions: [
+            { id: 11, q: "11. What information does the RFID Area read from compatible filament spools?", a: "It records the specific date the spool was manufactured at the main factory.", b: "It identifies the filament type and automatically adjusts the print settings.", c: "It measures the total weight of the remaining filament left on the spool.", d: "It calculates the maximum temperature resistance of the plastic material.", correct: "b" },
+            { id: 12, q: "12. The Power Switch on a 3D printer is used to:", a: "Manage the speed of the print head as it moves across the build platform.", b: "Control the electrical flow to turn the printer on or off for safe operation.", c: "Adjust the temperature of the heated nozzle for different material types.", d: "Upload digital design files from the computer to the printer's local memory.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 6: Essential Printing Components", scenario: "Before a print starts, the material must be loaded and the machine’s structural frame must be rigid to prevent errors.", 
+          questions: [
+            { id: 13, q: "13. What is Filament in the context of 3D printing?", a: "The digital design code used to guide the mechanical movement of the machine.", b: "The specialized slicing software used to prepare the 3D model for production.", c: "The plastic printing material, such as PLA or ABS, used to build the object.", d: "The flat and level platform where the physical model is built layer by layer.", correct: "c" },
+            { id: 14, q: "14. Which component allows for automatic filament feeding and multi-color printing?", a: "Extruder Assembly which manages the melting of a single strand of plastic.", b: "Spool Holder Assembly which keeps the material spool in a fixed position.", c: "CFS (Color Filament System) which handles multiple materials and colors.", d: "Printing Platform which provides a stable foundation for the growing model.", correct: "c" },
+            { id: 15, q: "15. The main bottom structure that supports and stabilizes all other parts is the:", a: "Gantry Frame which supports the horizontal movement of the extruder unit.", b: "Base Component which provides the primary structural support for the unit.", c: "Spool Barrel which allows the filament to rotate freely during the printing.", d: "Teflon Tube which guides the raw material from the feeder to the hot nozzle.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 7: Mechanical Guidance and Movement", scenario: "A student notices that the printer moves differently depending on which part of the object it is drawing. The movement is guided by a frame and specific tubes.", 
+          questions: [
+            { id: 16, q: "16. What is the function of the Gantry Frame?", a: "To serve as a mounting point for the plastic material used during the print.", b: "To guide the raw filament material from the spool toward the heating unit.", c: "To keep the printer rigid and stable by holding the X-axis and extruder.", d: "To manage the vertical elevation of the printing platform during operation.", correct: "c" },
+            { id: 17, q: "17. The Teflon Tube helps to:", a: "Apply intense heat to the filament before it enters the nozzle assembly.", b: "Guide filament from the extruder to the hotend while reducing friction.", c: "Support the weight of the printed object to prevent it from collapsing.", d: "Monitor the internal printing process using a built-in digital sensor.", correct: "b" },
+            { id: 18, q: "18. Which component is responsible for moving the print bed or the print head up and down?", a: "X-Axis Component which manages the horizontal left and right movements.", b: "Y-Axis Component which manages the horizontal front and back movements.", c: "Z-Axis Component which manages the vertical upward and downward motion.", d: "Extruder Assembly which manages the feeding of material into the nozzle.", correct: "c" }
+          ]
+        },
+        { unit: "Unit 8: Fundamentals of 3D Modeling", scenario: "Before using the 3D printer, a student must create a digital design. This requires understanding how space is represented on a computer screen.", 
+          questions: [
+            { id: 19, q: "19. What is the difference between a 2D model and a 3D model?", a: "A 2D model possesses depth, while a 3D model is a flat digital representation.", b: "A 2D model has height and width, while a 3D model adds a depth dimension.", c: "2D models are only found in digital files, while 3D models are always physical.", d: "There is no measurable difference as the two terms are used interchangeably.", correct: "b" },
+            { id: 20, q: "20. Which of the following is a principle of 3D modeling?", a: "Using only the three primary colors to create a design for a digital project.", b: "Creating volume and form through the manipulation of digital points and lines.", c: "Drawing sketches on a flat and horizontal canvas to show a simple concept.", d: "Designing objects that are limited to two-dimensional shapes and surfaces.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 9: Industrial Applications and Software Interface", scenario: "Beyond the classroom, 3D modeling is a professional skill used to solve complex design problems. Understanding the digital workspace is the first step toward professional production.", 
+          questions: [
+            { id: 21, q: "21. What is a common use for 3D models?", a: "Writing professional emails and managing large digital spreadsheets.", b: "Browsing the internet to find various types of educational information.", c: "Playing simple arcade games using a standard digital game controller.", d: "Creating prototypes for products, architectural views, and game assets.", correct: "d" },
+            { id: 22, q: "22. In a 3D software interface, what is a common element used to navigate and manipulate objects in a 3D space?", a: "A scroll bar used for moving the viewable page area up and down on a screen.", b: "A navigation cube or viewport controls used for rotating the design view.", c: "A print preview button used for checking the final appearance of a document.", d: "A spell checker used for verifying the spelling of labels within the software.", correct: "b" },
+            { id: 23, q: "23. Setting a 3D model based on a reference typically involves:", a: "Completely ignoring the provided reference and creating from the imagination.", b: "Only using the specific colors found in the reference to decorate the model.", c: "Printing the reference image and using it as the final physical 3D model.", d: "Aligning the model with the dimensions and the proportions of the reference.", correct: "d" }
+          ]
+        },
+        { unit: "Unit 10: Digital Transformation Tools", scenario: "To create complex parts, designers must use specific digital \"tools\" that transform flat sketches into solid volumes.", 
+          questions: [
+            { id: 24, q: "24. What is the 'Extrude' tool commonly used for in 3D modeling?", a: "To flatten a 3D shape into a two-dimensional drawing on a single plane.", b: "To extend a 2D shape into a 3D form by pushing it along a specific path.", c: "To combine two separate objects into a single group for easier movement.", d: "To create a decorative hole or opening in the surface of a finished object.", correct: "b" },
+            { id: 25, q: "25. The 'Loft' function in 3D modeling is used to:", a: "Combine multiple 2D profiles into a single and smooth 3D digital shape.", b: "Create a circular hole or opening through the center of a solid object.", c: "Apply realistic textures or patterns to the outer surface of a 3D model.", d: "Stretch an existing shape along one axis to make it significantly taller.", correct: "a" },
+            { id: 26, q: "26. What do 'Booleans' operations in 3D modeling achieve?", a: "They add different colors to an object to make it look more visually appealing.", b: "They combine or subtract shapes from each other to create entirely new forms.", c: "They smooth out the rough edges of a model to give it a more finished look.", d: "They increase the number of polygons to make a model look more detailed.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 11: Accuracy and Sketching Techniques", scenario: "Precision is vital in Creative Technology. A designer must use specific techniques to ensure their digital sketches are ready for physical production.", 
+          questions: [
+            { id: 27, q: "27. Adding dimensions to an object's profile typically means:", a: "Adding decorative patterns or artistic designs to the surface of the object.", b: "Applying realistic textures to make the digital model look like real material.", c: "Specifying the exact measurements (length, width, height) of the object.", d: "Creating a shadow effect to make the object appear more three-dimensional.", correct: "c" },
+            { id: 28, q: "28. Creating and setting 2D models using 3D digital tools usually involves:", a: "Sculping virtual shapes in digital clay using a specialized pressure tablet.", b: "Using vector-based drawing tools within a 3D software digital environment.", c: "Painting on a physical canvas using a set of traditional artistic materials.", d: "Assembling pre-made physical parts into a larger and more complex machine.", correct: "b" },
+            { id: 29, q: "29. Which of the following is a way to produce a 3D model using digital tools like 'Extrude'?", a: "Cutting out specific geometric shapes from a flat piece of colored paper.", b: "Taking a 2D sketch and extending it into the third dimension of depth.", c: "Molding a piece of real clay by hand until it reaches the desired volume.", d: "Assembling various plastic building blocks to create a larger toy structure.", correct: "b" },
+            { id: 30, q: "30. The 'Spline Contours' tool in 3D modeling is often used to create:", a: "Smooth, curved outlines for further extrusion or more complex shaping.", b: "Sharp, angular edges for mechanical parts that require perfectly flat sides.", c: "Solid blocks of virtual material that serve as the base for a new project.", d: "Holes with precise diameters that are used for fitting mechanical screws.", correct: "a" }
+          ]
+        },
+        { unit: "Unit 12: Representing Reality", scenario: "A student is presenting their project to the class. They must explain how a computer translates a 2D drawing into a physical 3D object and why the two look different on a screen.", 
+          questions: [
+            { id: 31, q: "31. What is the primary difference between a 2D model and a 3D model in terms of their representation?", a: "2D models are always in color, while 3D models are limited to grayscale.", b: "2D models are flat, while 3D models represent objects with volume and space.", c: "2D models are created with lines, and 3D models are built using only shapes.", d: "2D models are used for printing, and 3D models are used for display only.", correct: "b" },
+            { id: 32, q: "32. Explain the concept of 'layering' in 3D printing.", a: "It refers to stacking multiple digital images on top of each other in a file.", b: "It is building an object by depositing material in thin, horizontal sections.", c: "It involves creating separate layers of color within a 2D graphic design.", d: "It is the method of organizing and sorting various files within a computer.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 13: The Printing Process", scenario: "A student is troubleshooting a 3D printer in the lab. They need to understand the function of the hardware and the preparation software to fix a failed print.", 
+          questions: [
+            { id: 33, q: "33. What is the purpose of the 'Extruder Assembly' in a 3D printer?", a: "To provide a secure mounting location for the plastic filament spool.", b: "To receive the digital file and prepare the code for the printing process.", c: "To heat, melt, and precisely deposit the filament onto the printing platform.", d: "To cool down the printed object after the fabrication process is complete.", correct: "c" },
+            { id: 34, q: "34. What does the 'Slicing' process in 3D printing achieve?", a: "It combines multiple different 3D models into one single digital project file.", b: "It converts a 3D model into instructions (G-code) the printer follows in layers.", c: "It adds decorative textures and artistic patterns to the digital 3D model.", d: "It creates the initial 2D design before any 3D modeling work has started.", correct: "b" },
+            { id: 35, q: "35. If a 3D model in your software appears flat on the screen, what might be the issue?", a: "The resolution of the computer monitor is too low to show the 3D model.", b: "You are viewing a 2D projection or the depth axis is not displayed correctly.", c: "The modeling software has a bug that prevents it from showing any volume.", d: "The filament material is not loaded correctly into the printer's extruder.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 14: Applied Problem Solving in Design", scenario: "A group of students is tasked with creating functional household items. They must choose the correct digital tool for each specific design challenge.", 
+          questions: [
+            { id: 36, q: "36. You are designing a bottle opener. You have a basic 2D profile. Which 3D tool would be most effective to give it thickness?", a: "The Loft tool which connects multiple cross-sections into a single shape.", b: "The Extrude tool which pulls a 2D shape into a 3D form by adding depth.", c: "The Boolean tool which is used to subtract or add different solid volumes.", d: "The Spline Contour tool which is used to draw smooth lines by hand.", correct: "b" },
+            { id: 37, q: "37. You have created a sphere and a cube, and you want to subtract the sphere from the cube. Which 3D operation should you use?", a: "The Weld operation which is used to join points together in a 3D mesh.", b: "The Extrude operation which is used to add thickness to a flat 2D sketch.", c: "The Boolean (Subtraction) operation which removes one volume from another.", d: "The Loft operation which transitions a surface through multiple profiles.", correct: "c" },
+            { id: 38, q: "38. A designer wants to create a smooth, flowing handle for a mug. Which tool is best for defining the initial curve of the handle?", a: "The Extrude tool which pushes a profile along a straight, linear path.", b: "The Spline Contour tool which allows for drawing smooth and curved lines.", c: "The Boolean tool which combines two existing volumes into a single part.", d: "The Lathe tool which revolves a shape around a central vertical axis.", correct: "b" },
+            { id: 39, q: "39. You have two identical cylinders and you want to join them into one solid object. What 3D operation would achieve this?", a: "The Boolean (Union) operation which merges two volumes into one entity.", b: "The Extrude operation which extends a 2D drawing to create a new volume.", c: "The Weld operation which fuses individual points of a model together.", d: "The Loft operation which creates a surface between two separate profiles.", correct: "a" },
+            { id: 40, q: "40. You are creating a vase using several circular cross-sections at different heights. Which 3D tool would be most appropriate?", a: "The Extrude tool which pulls a single circle in a vertical straight line.", b: "The Lathe tool which spins a single 2D profile around a central axis.", c: "The Boolean tool which adds or subtracts different digital solid shapes.", d: "The Loft tool which blends multiple 2D profiles into a single smooth form.", correct: "d" }
+          ]
+        },
+        { unit: "Unit 15: Troubleshooting and Geometry Errors", scenario: "A technician in the 3D printing lab is investigating why some prints are failing to start or reporting digital errors before they even reach the printer.", 
+          questions: [
+            { id: 41, q: "41. The printer is not extruding filament. After checking the filament spool, what is a likely part of the printer that might be malfunctioning?", a: "The Printing Platform which supports the model during the construction process.", b: "The Extruder Assembly which is responsible for melting and pushing the material.", c: "The Power Switch which provides the electrical current to the machine's motherboard.", d: "The Camera which allows the user to monitor the physical progress of the print job.", correct: "b" },
+            { id: 42, q: "42. You notice that there are small gaps between some parts of your 3D model that should be connected. Which 3D operation might help to fix this?", a: "The Extrude tool which adds thickness to a flat 2D sketch to create a solid volume.", b: "The Weld tool which fuses individual points together to close gaps in a digital mesh.", c: "The Lathe tool which revolves a 2D profile around a central axis to create a solid.", d: "The Boolean tool which adds or subtracts solid volumes to create entirely new forms.", correct: "b" },
+            { id: 43, q: "43. A student is trying to create a perfect sphere for a project. They have drawn a circle. Which 3D tool would allow them to revolve this circle?", a: "The Extrude tool which pushes a 2D profile along a straight path to create depth.", b: "The Loft tool which connects different cross-sections to form a smooth outer skin.", c: "The Lathe tool which rotates a 2D shape around a fixed axis to create a 3D volume.", d: "The Weld tool which joins separate vertices together to form a single digital object.", correct: "c" },
+            { id: 44, q: "44. Slicing software reports that a model is \"not manifold\" (has holes or non-connected surfaces). What is the most likely cause of this issue?", a: "Using the 'Extrude' tool too many times on a single sketch within the digital file.", b: "Improper use of 'Boolean' or 'Weld' tools, resulting in gaps or overlapping geometry.", c: "Choosing not to use 'Spline Contours' when drawing the initial curves of the design.", d: "Selecting a filament type in the settings that does not match the material loaded.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 16: Volume and Quality Analysis", scenario: "In engineering, scaling a model and choosing the right print settings are critical for determining the strength and cost of a final product.", 
+          questions: [
+            { id: 45, q: "45. Model A is a cube with a side of 5 units. If you want to create a cube that is twice the volume of Model A, what would the side length be?", a: "7.5 units, which is exactly halfway between the original side and the doubled side.", b: "10 units, which is the result of simply doubling the original side length of the cube.", c: "Approximately 7.94 units, as the side length is the cube root of the target volume.", d: "20 units, which represents doubling the side length twice for a much larger object.", correct: "c" },
+            { id: 46, q: "46. Object 1 has visible layer lines and feels brittle. Object 2 is smooth and robust. Which was likely printed with a higher quality setting?", a: "Object 1, because visible lines indicate the printer used more material for strength.", b: "Object 2, because a finer layer height and slower speed create a much smoother finish.", c: "Both objects, because surface finish and brittleness do not relate to printing quality.", d: "Neither object, because quality can only be determined by the brand of the filament.", correct: "b" }
+          ]
+        },
+        { unit: "Unit 17: Design Workflow Evaluation", scenario: "A designer must choose the most efficient path from an idea to a finished physical part. Different objects require different specialized tools.", 
+          questions: [
+            { id: 47, q: "47. You have a 2D drawing of a gear and want to 3D print it. Describe the most logical technical steps to create the model.", a: "Draw the gear in 2D, import it, extrude it for thickness, and then use a lathe tool.", b: "Import the 2D drawing, use 'Extrude' for depth, and use 'Booleans' for the teeth.", c: "Print the 2D drawing on paper and then manually sculpt a physical gear out of clay.", d: "Use 'Spline Contours' to draw the gear and send it to the printer without slicing.", correct: "b" },
+            { id: 48, q: "48. You are designing a modular building block that can interlock. Outline the process from conceptualization to a printable model.", a: "Sketch the block, use 'Extrude' for shape, and use 'Booleans' for precise connectors.", b: "Create a 2D drawing, take a photo of physical parts, and use a lathe tool to finish it.", c: "Adjust the colors using a Color Filament System without doing any actual modeling.", d: "Scan a random object with the camera and use an RFID tag to automate the printing.", correct: "a" },
+            { id: 49, q: "49. You are designing a smartphone case with a recess for the camera. Evaluate the best approach using 3D modeling tools.", a: "Use 'Extrude' for the shell, 'Splines' for the curves, and 'Boolean Subtraction' for holes.", b: "Simply 'Weld' the phone outline to a flat plane and then use a lathe tool for the edges.", c: "Use the printer's camera to scan the phone and let the software generate the case.", d: "Apply RFID tags to cardboard and use the extruder assembly to shape the case by hand.", correct: "a" },
+            { id: 50, q: "50. Why might two objects printed from the same file have different surface finishes (one rough, one smooth)?", a: "The brand of the computer used to send the file was different for the second print.", b: "The slicing software was completely skipped for the print that has the rough finish.", c: "Differences in slicing settings, such as the layer height and the overall print speed.", d: "The extruder assembly was replaced with a different model between the two prints.", correct: "c" }
+          ]
+        }
+    ];
+
+    function startExam() {
+        const name = document.getElementById('studentName').value;
+        const gs = document.getElementById('gradeSection').value;
+        const dt = document.getElementById('examDate').value;
+        if(!name || !gs || !dt) { alert("Complete details required."); return; }
+
+        document.getElementById('registration').style.display = 'none';
+        document.getElementById('exam-area').style.display = 'block';
+        document.getElementById('timer-sticky').style.display = 'block';
+        loadQuiz();
+        startTimer();
+        window.scrollTo(0,0);
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('time-display').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) { clearInterval(timerInterval); submitQuiz(); }
+        }, 1000);
+    }
+
+    function loadQuiz() {
+        const content = document.getElementById('quiz-content');
+        let html = '';
+        quizData.forEach(unit => {
+            html += `<h2 class="unit-title">${unit.unit}</h2>`;
+            html += `<div class="scenario"><strong>Scenario:</strong> ${unit.scenario}</div>`;
+            unit.questions.forEach(q => {
+                html += `
+                    <div class="question">
+                        <p>${q.q}</p>
+                        <div class="options">
+                            <label><input type="radio" name="q${q.id}" value="a"> a. ${q.a}</label>
+                            <label><input type="radio" name="q${q.id}" value="b"> b. ${q.b}</label>
+                            <label><input type="radio" name="q${q.id}" value="c"> c. ${q.c}</label>
+                            <label><input type="radio" name="q${q.id}" value="d"> d. ${q.d}</label>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+        content.innerHTML = html;
+    }
+
+    function confirmSubmit() {
+        if(confirm("Are you sure you want to end the exam?")) { submitQuiz(); }
+    }
+
+    function submitQuiz() {
+        clearInterval(timerInterval);
+        document.getElementById('timer-sticky').style.display = 'none';
+        document.getElementById('exam-area').style.display = 'none';
+        const review = document.getElementById('review-content');
+        let score = 0;
+        let reviewHtml = '';
+
+        quizData.forEach(unit => {
+            unit.questions.forEach(q => {
+                const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                const userAns = selected ? selected.value : "None";
+                const isCorrect = userAns === q.correct;
+                if(isCorrect) score++;
+
+                reviewHtml += `
+                    <div class="review-item ${isCorrect ? 'correct-row' : 'wrong-row'}">
+                        <strong>Q${q.id}:</strong> ${q.q}<br>
+                        <strong>Your Answer:</strong> ${userAns.toUpperCase()}) ${q[userAns] || "No answer selected"}<br>
+                        ${!isCorrect ? `<strong>Correct Answer:</strong> ${q.correct.toUpperCase()}) ${q[q.correct]}` : `Correct!`}
+                    </div>
+                `;
+            });
+        });
+
+        const pass = score >= 38;
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('res-header-info').innerHTML = `
+            <p><strong>Name:</strong> ${document.getElementById('studentName').value}</p>
+            <p><strong>Grade & Section:</strong> ${document.getElementById('gradeSection').value}</p>
+        `;
+        document.getElementById('pass-fail-msg').innerHTML = pass ? `<span class="status-pass">STATUS: PASSED</span>` : `<span class="status-fail">STATUS: FAILED</span>`;
+        document.getElementById('score-val').innerText = `${score} / 50`;
+        review.innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+</script>
+
+</body>
+</html>
